@@ -1,0 +1,50 @@
+name: env-version-matcher
+
+# Docker Compose reads the ${...} values below from the .env file next to this
+# file. See .env.example.
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      # Inside Docker the database is reached by service name, so MONGODB_URI
+      # from .env, which is for `npm run dev`, is not used here.
+      MONGODB_URI: mongodb://mongo:27017/env-version-matcher
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set BETTER_AUTH_URL in .env}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
+      ENV_ENCRYPTION_KEY: ${ENV_ENCRYPTION_KEY:?Set ENV_ENCRYPTION_KEY in .env}
+    ports:
+      # Local machine only. To host it, put an HTTPS proxy in front.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch("http://127.0.0.1:3000/api/auth/ok").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+      start_interval: 1s
+
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    ports:
+      # Local machine only. 27018 avoids clashing with a MongoDB on 27017.
+      - "127.0.0.1:${MONGO_PORT:-27018}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mongo-data:

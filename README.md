@@ -54,6 +54,7 @@ Both ways use the same `.env` and the same database.
 - **Passwords cannot be reset**, because no email service is connected.
 - **Anyone who can open the app can create an account.** Keep that in mind before hosting it. Hosting also needs HTTPS, `BETTER_AUTH_URL` set to the public address, and a MongoDB that requires a login.
 - **MongoDB does not start, and its log mentions the Linux kernel?** MongoDB 8 does not run on kernels 6.19 to 7.0.13. Update Docker Desktop to get kernel 7.0.14 or later.
+- **"Invalid origin" when signing in?** The address in your browser does not match `BETTER_AUTH_URL` in `.env`. Fix it there and run the `docker compose up` command again. `localhost` and `127.0.0.1` both work.
 - **Port 3000 or 27018 is taken?** Change `APP_PORT` or `MONGO_PORT` in `.env`, and the address next to it that uses that port.
 
 ## Where things are

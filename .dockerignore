@@ -1,0 +1,11 @@
+# Secrets must never end up in the image.
+.env*
+
+.git
+.next
+node_modules
+*.tsbuildinfo
+Dockerfile
+.dockerignore
+docker-compose.yml
+README.md
